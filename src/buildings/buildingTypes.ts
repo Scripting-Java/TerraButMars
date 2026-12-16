@@ -1,4 +1,4 @@
-export type buildingTypes = "farm"|"factory"|"repair"|"volcano"|"airlock"|"commandCenter"
+export type buildingTypes = "farm"|"factory"|"repair"|"airlock"|"commandCenter"
 
 //buildings must have airlocks between them to connect them
 //commandCenter will give buff
