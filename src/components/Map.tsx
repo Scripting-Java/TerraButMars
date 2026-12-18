@@ -6,7 +6,7 @@ interface map{
 
 function MarsMap({mappy}:map){
     return(
-        <div>
+        <div className="map">
             {mappy.map((column,x)=>
             column.map((tile,y)=>(
                 <div key={`${x}-${y}`} className="tile">
