@@ -1,5 +1,5 @@
 import type { mars } from "../map/mapTypes";
-
+import "./map.css"
 interface map{
     mappy:mars
 }

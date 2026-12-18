@@ -8,7 +8,7 @@ function App() {
   const people:people = {
     amt:1, requirements: []
   }
-  const map = useState(()=>generateMap())
+  const [map,setMap] = useState(()=>generateMap())
   return (
     <>
       <h1>TerraButMars</h1>
