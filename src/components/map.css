@@ -3,7 +3,7 @@
     grid-template-columns: repeat(201,12px);
     grid-template-rows: repeat(201,12px);
     width:fit-content;
-    gap:2px;
+    gap:2 px;
     background:#643726;
 }
 
