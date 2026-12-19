@@ -3,7 +3,7 @@
     grid-template-columns: repeat(201,12px);
     grid-template-rows: repeat(201,12px);
     width:fit-content;
-    gap:1px;
+    gap:2px;
     background:#643726;
 }
 
@@ -12,4 +12,14 @@
     height:12px;
 }
 
+.tile.flat{
+    background: #bd7950;
+}
 
+.tile.rocky{
+    background: #bb5631;
+}
+
+.tile.crater{
+    background:#301309
+}

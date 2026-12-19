@@ -9,9 +9,7 @@ function MarsMap({mappy}:map){
         <div className="map">
             {mappy.map((column,x)=>
             column.map((tile,y)=>(
-                <div key={`${x}-${y}`} className="tile">
-                    <p>Pos:({x},{y})</p>
-                    <p>Type:{tile.type}</p>
+                <div key={`${x}-${y}`} className={`tile ${tile.type}`}>
                 </div>
             )))}
         </div>
