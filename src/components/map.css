@@ -3,13 +3,8 @@
     grid-template-columns: repeat(201,12px);
     grid-template-rows: repeat(201,12px);
     width:fit-content;
-    gap:2 px;
+    gap:2px;
     background:#643726;
-}
-
-.tile{
-    width:12px;
-    height:12px;
 }
 
 .tile.flat{
