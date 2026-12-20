@@ -1,20 +1,47 @@
-.map{
-    display:grid;
-    grid-template-columns: repeat(201,12px);
-    grid-template-rows: repeat(201,12px);
-    width:fit-content;
-    gap:2px;
-    background:#643726;
+.map {
+    display: grid;
+    width: fit-content;
+    gap: 2px;
 }
 
-.tile.flat{
+.tile.flat {
     background: #bd7950;
 }
 
-.tile.rocky{
+.tile.rocky {
     background: #bb5631;
 }
 
-.tile.crater{
-    background:#301309
+.tile.crater {
+    background: #301309
+}
+
+.scroller {
+    width: 1000px;
+    height: 1000px;
+    overflow: auto;
+    position: relative;
+}
+
+.scroller .map {
+    width: 5224px;
+    height: 5224px;
+    grid-template-columns: repeat(20, 24px);
+    grid-template-rows: repeat(20, 24px);
+}
+
+.summary {
+    width: 1000px;
+    height: 1000px;
+}
+
+.summary .map {
+    width: 100%;
+    height: 100%;
+    display: grid;
+}
+
+.summary .tile {
+    width: auto;
+    height: auto;
 }
