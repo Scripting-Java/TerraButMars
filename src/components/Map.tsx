@@ -1,3 +1,4 @@
+import type { buildingTypes } from "../buildings/buildingTypes";
 import type { mars, marsTile } from "../map/mapTypes";
 import "./map.css"
 import { useState } from "react";
@@ -75,11 +76,15 @@ function MarsMap({ mappy }: map) {
     //telescope v satellite ->panning v precise
     const [view, setView] = useState<"detailed" | "summary">("detailed")
     //select a tile
-    const [selected,select] = useState<{x:number,y:number}|null>(null)
+    const [selected, select] = useState<{ x: number, y: number } | null>(null)
     //zoom level index
     const [zoom, setZoom] = useState(0)
     const size = zooms[zoom]
     const [pos, setPos] = useState({ x: 0, y: 0 })
+    const [building, setBuilding] = useState<buildingTypes | null>(null)
+
+
+    //ai func cuuz i dk how to do this type of thing
     function handleScroll(e: React.UIEvent<HTMLDivElement>) {
         const element = e.currentTarget
         setPos({
@@ -95,7 +100,7 @@ function MarsMap({ mappy }: map) {
         for (let x = pos.x; x < Math.min(pos.x + visible, 201); x++) {
             for (let y = pos.y; y < Math.min(pos.y + visible, 201); y++) {
                 const tile = mappy[x][y]
-                tiles.push(<div key={`${x},${y}`} className={`tile ${tile.type} ${selected?.x===x&&selected?.y===y?"selected":""}`} onClick={()=>select({x,y})}></div>)
+                tiles.push(<div key={`${x},${y}`} className={`tile ${tile.type} ${selected?.x === x && selected?.y === y ? "selected" : ""}`} onClick={() => select({ x, y })}></div>)
             }
         }
     }
@@ -105,9 +110,22 @@ function MarsMap({ mappy }: map) {
             for (let y = 0; y < size; y++) {
                 //this is where simplification happens
                 const tile = getSimplifiedMap(mappy, x, y, size)
-                tiles.push(<div key={`${x},${y}`} className={`tile ${tile.type} ${selected?.x===x&&selected?.y===y?"selected":""}`}></div>)
+                tiles.push(<div key={`${x},${y}`} className={`tile ${tile.type} ${selected?.x === x && selected?.y === y ? "selected" : ""}`}></div>)
             }
         }
+    }
+
+    function getBuildingName(type:buildingTypes|null){
+        if(type==="airlock")
+            return "Airlock"
+        if(type==="commandCenter")
+            return "Command Center"
+        if(type==="factory")
+            return "Factory"
+        if(type==="farm")
+            return "Farm"
+        if(type==="repair")
+            return "Rover Repair Station"
     }
 
 
@@ -117,19 +135,30 @@ function MarsMap({ mappy }: map) {
                 <button onClick={() => setView("detailed")}>Telescope</button>
                 <button onClick={() => setView("summary")}>Satellite</button>
             </div>
+            <div className="buildChoices">
+                <details>
+                    <summary>Choose Building</summary>
+                    <button onClick={() => setBuilding("farm")}>Farm</button>
+                    <button onClick={() => setBuilding("factory")}>Factory</button>
+                    <button onClick={() => setBuilding("repair")}>Rover Repairer</button>
+                    <button onClick={() => setBuilding("airlock")}>Airlock</button>
+                    <button onClick={() => setBuilding("commandCenter")}>Command Center</button>
+                </details>
+                <p>You Want To Build: {getBuildingName(building) ?? "Nothing Selected"}</p>
+            </div>
             {selected && (
                 <div className="tileInfo">
-                    <p>Coordinates: ({selected.x-100},{selected.y-100})</p>
-                    <p>Terrain: {mappy[selected.x][selected.y].type.substring(0,1).toUpperCase()+mappy[selected.x][selected.y].type.substring(1,mappy[selected.x][selected.y].type.length)}</p>
+                    <p>Coordinates: ({selected.x - 100},{selected.y - 100})</p>
+                    <p>Terrain: {mappy[selected.x][selected.y].type.substring(0, 1).toUpperCase() + mappy[selected.x][selected.y].type.substring(1, mappy[selected.x][selected.y].type.length)}</p>
                     <p>Building: {mappy[selected.x][selected.y].building ? mappy[selected.x][selected.y].building?.type : "Empty Terrain"}</p>
                     {mappy[selected.x][selected.y].building && (
                         <>
-                        <p>Produces: {mappy[selected.x][selected.y].building!.prod?.produces.map((res,i)=>(
-                            <p key={i}>({res.amt} {res.type})</p>
-                        ))}</p>
-                        <p>Uses: {mappy[selected.x][selected.y].building!.prod?.uses.map((res,i)=>(
-                            <p key={i}>({res.amt} {res.type}) </p>
-                        ))}</p>
+                            <p>Produces: {mappy[selected.x][selected.y].building!.prod?.produces.map((res, i) => (
+                                <p key={i}>({res.amt} {res.type})</p>
+                            ))}</p>
+                            <p>Uses: {mappy[selected.x][selected.y].building!.prod?.uses.map((res, i) => (
+                                <p key={i}>({res.amt} {res.type}) </p>
+                            ))}</p>
                         </>
                     )}
                 </div>
