@@ -72,7 +72,10 @@ function getSimplifiedMap(mappy: mars, x: number, y: number, size: number) {
 
 
 function MarsMap({ mappy }: map) {
+    //telescope v satellite ->panning v precise
     const [view, setView] = useState<"detailed" | "summary">("detailed")
+    //select a tile
+    const [selected,select] = useState<{x:number,y:number}|null>(null)
     //zoom level index
     const [zoom, setZoom] = useState(0)
     const size = zooms[zoom]
@@ -87,20 +90,22 @@ function MarsMap({ mappy }: map) {
 
     //make the tiles to display
     let tiles = []
+    //telescope
     if (view === "detailed") {
         for (let x = pos.x; x < Math.min(pos.x + visible, 201); x++) {
             for (let y = pos.y; y < Math.min(pos.y + visible, 201); y++) {
                 const tile = mappy[x][y]
-                tiles.push(<div key={`${x},${y}`} className={`tile ${tile.type}`}></div>)
+                tiles.push(<div key={`${x},${y}`} className={`tile ${tile.type} ${selected?.x===x&&selected?.y===y?"selected":""}`} onClick={()=>select({x,y})}></div>)
             }
         }
     }
+    //satellite
     else {
         for (let x = 0; x < size; x++) {
             for (let y = 0; y < size; y++) {
                 //this is where simplification happens
                 const tile = getSimplifiedMap(mappy, x, y, size)
-                tiles.push(<div key={`${x},${y}`} className={`tile ${tile.type}`}></div>)
+                tiles.push(<div key={`${x},${y}`} className={`tile ${tile.type} ${selected?.x===x&&selected?.y===y?"selected":""}`}></div>)
             }
         }
     }
@@ -112,6 +117,23 @@ function MarsMap({ mappy }: map) {
                 <button onClick={() => setView("detailed")}>Telescope</button>
                 <button onClick={() => setView("summary")}>Satellite</button>
             </div>
+            {selected && (
+                <div className="tileInfo">
+                    <p>Coordinates: ({selected.x-100},{selected.y-100})</p>
+                    <p>Terrain: {mappy[selected.x][selected.y].type.substring(0,1).toUpperCase()+mappy[selected.x][selected.y].type.substring(1,mappy[selected.x][selected.y].type.length)}</p>
+                    <p>Building: {mappy[selected.x][selected.y].building ? mappy[selected.x][selected.y].building?.type : "Empty Terrain"}</p>
+                    {mappy[selected.x][selected.y].building && (
+                        <>
+                        <p>Produces: {mappy[selected.x][selected.y].building!.prod?.produces.map((res,i)=>(
+                            <p key={i}>({res.amt} {res.type})</p>
+                        ))}</p>
+                        <p>Uses: {mappy[selected.x][selected.y].building!.prod?.uses.map((res,i)=>(
+                            <p key={i}>({res.amt} {res.type}) </p>
+                        ))}</p>
+                        </>
+                    )}
+                </div>
+            )}
             {view === "summary" && (
                 <div className="zooms">
                     <button onClick={() => setZoom(Math.max(0, zoom - 1))} disabled={zoom === 0}>

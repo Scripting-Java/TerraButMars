@@ -3,6 +3,7 @@
     width: fit-content;
     gap: 2px;
     justify-content: center;
+    margin: 0 auto;
 }
 
 .tile.flat {
@@ -52,5 +53,9 @@
     height: 5224px;
     position: relative;
     justify-content: center;
+}
+
+.tile.selected{
+    border: 3px solid rgb(24, 85, 52);
 }
 
