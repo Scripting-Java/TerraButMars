@@ -1,5 +1,5 @@
 import type { buildingTypes } from "../buildings/buildingTypes";
-import type { mars, marsTile } from "../map/mapTypes";
+import type { mars, marsTile, tile } from "../map/mapTypes";
 import "./map.css"
 import { useState } from "react";
 
@@ -71,6 +71,33 @@ function getSimplifiedMap(mappy: mars, x: number, y: number, size: number) {
     return { type, building }
 }
 
+function canBuild(mappy: mars, x: number, y: number, building: buildingTypes) {
+    //tile in question
+    let buildTerrain = false
+    const tile = mappy[x][y]
+    //can't build on a building, would be nice though
+    if (tile.building !== null)
+        return false
+    //repair stations go anywhere
+    if (building === "repair")
+        buildTerrain= true
+    if(tile.type==="flat")
+        buildTerrain=true
+    //not adding other terrain stuff for now
+
+    //all adjacency conditions
+    //diagonals don't work-> a normal door cant move you diagonally
+    let connected = false
+    if(x+1<mappy.length&&mappy[x+1][y].building!==null)
+        connected=true
+    if(x-1>=0&&mappy[x-1][y].building!==null)
+        connected=true
+    if(y+1<mappy[x].length&&mappy[x][y+1].building!==null)
+        connected=true
+    if(y-1>=0&&mappy[x][y-1].building!==null)
+        connected=true
+    return connected&&buildTerrain
+}
 
 function MarsMap({ mappy }: map) {
     //telescope v satellite ->panning v precise
@@ -115,16 +142,16 @@ function MarsMap({ mappy }: map) {
         }
     }
 
-    function getBuildingName(type:buildingTypes|null){
-        if(type==="airlock")
+    function getBuildingName(type: buildingTypes | null) {
+        if (type === "airlock")
             return "Airlock"
-        if(type==="commandCenter")
+        if (type === "commandCenter")
             return "Command Center"
-        if(type==="factory")
+        if (type === "factory")
             return "Factory"
-        if(type==="farm")
+        if (type === "farm")
             return "Farm"
-        if(type==="repair")
+        if (type === "repair")
             return "Rover Repair Station"
     }
 
