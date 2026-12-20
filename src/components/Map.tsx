@@ -88,13 +88,13 @@ function canBuild(mappy: mars, x: number, y: number, building: buildingTypes) {
     //all adjacency conditions
     //diagonals don't work-> a normal door cant move you diagonally
     let connected = false
-    if(x+1<mappy.length&&mappy[x+1][y].building!==null)
+    if(x+1<mappy.length&&(mappy[x+1][y].building?.type==="airlock"||mappy[x+1][y].building?.type==="commandCenter"))
         connected=true
-    if(x-1>=0&&mappy[x-1][y].building!==null)
+    if(x-1>=0&&(mappy[x-1][y].building?.type==="airlock"||mappy[x-1][y].building?.type==="commandCenter"))
         connected=true
-    if(y+1<mappy[x].length&&mappy[x][y+1].building!==null)
+    if(y+1<mappy[x].length&&(mappy[x][y+1].building?.type==="airlock"||mappy[x][y+1].building?.type==="commandCenter"))
         connected=true
-    if(y-1>=0&&mappy[x][y-1].building!==null)
+    if(y-1>=0&&(mappy[x][y-1].building?.type==="airlock"||mappy[x][y-1].building?.type==="commandCenter"))
         connected=true
     return connected&&buildTerrain
 }
