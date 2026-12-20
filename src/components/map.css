@@ -2,6 +2,7 @@
     display: grid;
     width: fit-content;
     gap: 2px;
+    justify-content: center;
 }
 
 .tile.flat {
@@ -21,11 +22,11 @@
     height: 1000px;
     overflow: auto;
     position: relative;
+    justify-content: center;
+    margin: 0 auto;
 }
 
 .scroller .map {
-    width: 5224px;
-    height: 5224px;
     grid-template-columns: repeat(20, 24px);
     grid-template-rows: repeat(20, 24px);
 }
@@ -45,3 +46,11 @@
     width: auto;
     height: auto;
 }
+
+.mapSpace{
+    width: 5224px;
+    height: 5224px;
+    position: relative;
+    justify-content: center;
+}
+

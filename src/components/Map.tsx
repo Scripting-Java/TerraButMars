@@ -125,11 +125,13 @@ function MarsMap({ mappy }: map) {
             )}
             {view === "detailed" ? (
                 <div className="scroller" onScroll={handleScroll}>
-                    <div className="map" style={{ position: "absolute", left: pos.x * step, top: pos.y * step, gridTemplateColumns:`repeat(${visible},1fr)`, gridTemplateRows:`repeat(${visible},1fr)`, width:"1000px", height:"1000px"}}>{tiles}</div>
+                    <div className="mapSpace">
+                        <div className="map" style={{ position: "absolute", left: pos.x * step, top: pos.y * step, gridTemplateColumns: `repeat(${visible},1fr)`, gridTemplateRows: `repeat(${visible},1fr)`, width: "1000px", height: "1000px" }}>{tiles}</div>
+                    </div>
                 </div>
             ) : (
                 <div className="summary">
-                    <div className="map" style={{ gridTemplateColumns: `repeat(${size},1fr)`, gridTemplateRows: `repeat(${size},1fr)`}}>{tiles}</div>
+                    <div className="map" style={{ gridTemplateColumns: `repeat(${size},1fr)`, gridTemplateRows: `repeat(${size},1fr)` }}>{tiles}</div>
                 </div>
             )}
         </>
