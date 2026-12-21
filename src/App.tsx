@@ -17,7 +17,6 @@ function App() {
   return (
     <>
       <h1>TerraButMars</h1>
-      <p>People: {people.amt}</p>
       <p>Colonize Mars!</p>
       <MarsMap mappy={map} build={build}></MarsMap>
     </>
