@@ -18,5 +18,6 @@ export function generateMap(){
         }
         map.push(row)
     }
+    map[100][100].building={type:"commandCenter",prod:{uses:[],produces:[]}}
     return map
 }

@@ -1,10 +1,11 @@
 import type { buildingTypes } from "../buildings/buildingTypes";
-import type { mars, marsTile, tile } from "../map/mapTypes";
+import type { mars, marsTile } from "../map/mapTypes";
 import "./map.css"
 import { useState } from "react";
 
 interface map {
-    mappy: mars
+    mappy: mars,
+    build: (x:number,y:number,building:buildingTypes)=>void
 }
 
 const zooms = [10, 20, 50, 100, 201]
@@ -99,7 +100,7 @@ function canBuild(mappy: mars, x: number, y: number, building: buildingTypes) {
     return connected&&buildTerrain
 }
 
-function MarsMap({ mappy }: map) {
+function MarsMap({ mappy,build }: map) {
     //telescope v satellite ->panning v precise
     const [view, setView] = useState<"detailed" | "summary">("detailed")
     //select a tile
@@ -172,6 +173,13 @@ function MarsMap({ mappy }: map) {
                     <button onClick={() => setBuilding("commandCenter")}>Command Center</button>
                 </details>
                 <p>You Want To Build: {getBuildingName(building) ?? "Nothing Selected"}</p>
+                <button onClick={()=>{
+                    if(!selected||!building)
+                        return
+                    if(!canBuild(mappy,selected.x,selected.y,building)) 
+                        return
+                    build(selected.x,selected.y,building)
+                }}>Build</button>
             </div>
             {selected && (
                 <div className="tileInfo">
