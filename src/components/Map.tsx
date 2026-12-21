@@ -5,7 +5,8 @@ import { useState } from "react";
 
 interface map {
     mappy: mars,
-    build: (x:number,y:number,building:buildingTypes)=>void
+    build: (x:number,y:number,building:buildingTypes)=>void,
+    costs: Record<buildingTypes,{food:number,parts:number,minerals:number}>
 }
 
 const zooms = [10, 20, 50, 100, 201]
@@ -100,7 +101,7 @@ function canBuild(mappy: mars, x: number, y: number, building: buildingTypes) {
     return connected&&buildTerrain
 }
 
-function MarsMap({ mappy,build }: map) {
+function MarsMap({ mappy,build,costs }: map) {
     //telescope v satellite ->panning v precise
     const [view, setView] = useState<"detailed" | "summary">("detailed")
     //select a tile
@@ -181,6 +182,14 @@ function MarsMap({ mappy,build }: map) {
                     build(selected.x,selected.y,building)
                 }}>Build</button>
             </div>
+            {building && (
+                <div>
+                    <p>Cost: </p>
+                    <p>Food: {costs[building].food}</p>
+                    <p>Parts: {costs[building].parts}</p>
+                    <p>Minerals: {costs[building].minerals}</p>
+                </div>
+            )}
             {selected && (
                 <div className="tileInfo">
                     <p>Coordinates: ({selected.x - 100},{selected.y - 100})</p>

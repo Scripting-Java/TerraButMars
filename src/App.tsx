@@ -1,12 +1,30 @@
 import { useState } from 'react'
 import './App.css'
-import type { buildingTypes, people } from './buildings/buildingTypes'
+import type { buildingTypes, people, resource } from './buildings/buildingTypes'
 import { generateMap } from './map/generateMap'
 import MarsMap from './components/Map'
 
 function App() {
   const [map, setMap] = useState(() => generateMap())
+  const [res,setRes] = useState({food:100,parts:50,minerals:50})
+  //these could be changed later if i feel like it
+  const buildingCosts: Record<buildingTypes, {food:number,parts:number,minerals:number}> = {
+    farm: {food:10,parts:10,minerals:10},
+    factory: {food:20,parts:20,minerals:20},
+    repair: {food:0,parts:10,minerals:20},
+    airlock: {food:10,parts:0,minerals:10},
+    commandCenter: {food:50,parts:25,minerals:50}
+  }
   function build(x: number, y: number, building: buildingTypes) {
+    const cost = buildingCosts[building]
+    //checks if you can afford the building
+    if(res.food<cost.food)
+      return
+    if(res.parts<cost.parts)
+      return
+    if(res.minerals<cost.minerals)
+      return
+    setRes({food:res.food-cost.food,parts:res.parts-cost.parts,minerals:res.minerals-cost.minerals})
     const newMap = [...map]
     newMap[x] = [...newMap[x]]
     //the above copies both levels(directions) of the array
@@ -18,7 +36,15 @@ function App() {
     <>
       <h1>TerraButMars</h1>
       <p>Colonize Mars!</p>
-      <MarsMap mappy={map} build={build}></MarsMap>
+      <div>
+        <details>
+          <summary>Resources</summary>
+          <p>Food:{res.food}</p>
+          <p>Parts:{res.parts}</p>
+          <p>Minerals:{res.minerals}</p>
+        </details>
+      </div>
+      <MarsMap mappy={map} build={build} costs={buildingCosts}></MarsMap>
     </>
   )
 }
