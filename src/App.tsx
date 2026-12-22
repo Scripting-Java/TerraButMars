@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import './App.css'
 import type { buildingTypes } from './buildings/buildingTypes'
@@ -15,26 +16,31 @@ function App() {
     airlock: { food: 10, parts: 0, minerals: 10 },
     commandCenter: { food: 50, parts: 25, minerals: 50 }
   }
+
   function build(x: number, y: number, building: buildingTypes) {
     const cost = buildingCosts[building]
     //checks if you can afford the building
     if (res.food < cost.food)
-      return
+      return false
     if (res.parts < cost.parts)
-      return
+      return false
     if (res.minerals < cost.minerals)
-      return
+      return false
+
     const size = building === "commandCenter" ? 4 : 1
+
     //dont go out of bounds
     if (x + size > map[0].length || y + size > map.length)
-      return
+      return false
+
     //buildings cant overlap
     for (let row = y; row < y + size; row++) {
       for (let col = x; col < x + size; col++) {
         if (map[row][col].building !== null)
-          return
+          return false
       }
     }
+
     const newMap = [...map]
     for (let row = y; row < y + size; row++) {
       newMap[row] = [...newMap[row]]
@@ -42,8 +48,11 @@ function App() {
         newMap[row][col] = { ...newMap[row][col], building: { type: building, prod: { uses: [], produces: [] } } }
       }
     }
+
     setRes({ food: res.food - cost.food, parts: res.parts - cost.parts, minerals: res.minerals - cost.minerals })
     setMap(newMap)
+
+    return true
   }
 
   return (

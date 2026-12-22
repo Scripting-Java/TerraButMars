@@ -1,3 +1,4 @@
+
 import type { buildingTypes } from "../buildings/buildingTypes";
 import type { mars, marsTile, tile } from "../map/mapTypes";
 import "./map.css"
@@ -19,7 +20,7 @@ const buildingImages = { repair, airlock, commandCenter: cc, factory, farm }
 
 interface map {
     mappy: mars,
-    build: (x: number, y: number, building: buildingTypes) => void,
+    build: (x: number, y: number, building: buildingTypes) => boolean,
     costs: Record<buildingTypes, { food: number, parts: number, minerals: number }>
 }
 
@@ -153,6 +154,7 @@ function MarsMap({ mappy, build, costs }: map) {
     let tiles = []
     const selectedX = selected ? Math.floor(selected.x * size / 20) : -1
     const selectedY = selected ? Math.floor(selected.y * size / 20) : -1
+
     //telescope
     if (view === "detailed") {
         for (let x = 0; x < 20; x++) {
@@ -176,6 +178,7 @@ function MarsMap({ mappy, build, costs }: map) {
             }
         }
     }
+
     //satellite
     else {
         for (let x = 0; x < size; x++) {
@@ -250,8 +253,11 @@ function MarsMap({ mappy, build, costs }: map) {
                         return
                     }
 
-                    build(selected.x, selected.y, building)
-                    setMessage(`${getBuildingName(building)} placed!`)
+                    if (build(selected.x, selected.y, building)) {
+                        setMessage(`${getBuildingName(building)} placed!`)
+                    } else {
+                        setMessage("Could not place building. Check resources.")
+                    }
                 }}>
                     Build
                 </button>
