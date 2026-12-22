@@ -81,3 +81,11 @@
     pointer-events: none;
     z-index: 2;
 }
+.summaryCommandCenterImage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    object-fit: contain;
+    pointer-events: none;
+    z-index: 2;
+}

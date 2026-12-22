@@ -57,8 +57,10 @@ function getSimplifiedMap(mappy: mars, x: number, y: number, size: number) {
                 flat++
             if (tempTile.type === "rocky")
                 rocky++
-            if (tempTile.building !== null && building === null)
-                building = tempTile.building
+            if (tempTile.building !== null && building === null) {
+                if (tempTile.building.type !== "commandCenter" || (x === 10 && y === 10))
+                    building = tempTile.building
+            }
         }
     }
 
@@ -155,7 +157,28 @@ function MarsMap({ mappy, build, costs }: map) {
             for (let y = 0; y < size; y++) {
                 //this is where simplification happens
                 const tile = getSimplifiedMap(mappy, x, y, size)
-                tiles.push(<div key={`${x},${y}`} className={`tile ${tile.type} ${selectedX === x && selectedY === y ? "selected" : ""}`} onClick={() => select({ x: Math.min(19, Math.floor(x * 20 / size)), y: Math.min(19, Math.floor(y * 20 / size)) })}></div>)
+                tiles.push(
+                    <div
+                        key={`${x},${y}`}
+                        className={`tile ${tile.type} ${selectedX === x && selectedY === y ? "selected" : ""}`}
+                        onClick={() => select({
+                            x: Math.min(19, Math.floor(x * 20 / size)),
+                            y: Math.min(19, Math.floor(y * 20 / size))
+                        })}
+                        style={{ backgroundImage: `url(${terrainImages[tile.type]})` }}
+                    >
+                        {tile.building && (
+                            <img
+                                src={buildingImages[tile.building.type]}
+                                className={tile.building.type === "commandCenter" ? "summaryCommandCenterImage" : "buildingImage"}
+                                style={tile.building.type === "commandCenter" ? {
+                                    width: `${size * 20}%`,
+                                    height: `${size * 20}%`
+                                } : {}}
+                            />
+                        )}
+                    </div>
+                )
             }
         }
     }
