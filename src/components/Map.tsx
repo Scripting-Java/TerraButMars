@@ -2,6 +2,20 @@ import type { buildingTypes } from "../buildings/buildingTypes";
 import type { mars, marsTile } from "../map/mapTypes";
 import "./map.css"
 import { useState } from "react";
+import rocky from "../assets/rocky.png"
+import crater from "../assets/crater.png"
+import flat from "../assets/flat.png"
+import repair from "../assets/repair.png"
+import airlock from "../assets/airlock.png"
+import cc from "../assets/cc.png"
+import factory from "../assets/factory.png"
+import farm from "../assets/WheatFarm.png"
+
+
+//images
+const terrainImages = { rocky, crater, flat }
+
+const buildingImages = { repair, airlock, commandCenter: cc, factory, farm }
 
 interface map {
     mappy: mars,
@@ -65,9 +79,18 @@ function canBuild(mappy: mars, x: number, y: number, building: buildingTypes) {
     //tile in question
     let buildTerrain = false
     const tile = mappy[y][x]
-    //can't build on a building, would be nice though
-    if (tile.building !== null)
+    //command center is size 4
+    const size = building === "commandCenter" ? 4 : 1
+    //check building footprint/size
+    if (x + size > mappy[0].length || y + size > mappy.length)
         return false
+    //can't build on a building, would be nice though
+    for (let row = y; row < y + size; row++) {
+        for (let col = x; col < x + size; col++) {
+            if (mappy[row][col].building !== null)
+                return false
+        }
+    }
     //repair stations go anywhere
     if (building === "repair")
         buildTerrain = true
@@ -108,7 +131,21 @@ function MarsMap({ mappy, build, costs }: map) {
         for (let x = 0; x < 20; x++) {
             for (let y = 0; y < 20; y++) {
                 const tile = mappy[y][x]
-                tiles.push(<div key={`${x},${y}`} className={`tile ${tile.type} ${selected?.x === x && selected?.y === y ? "selected" : ""}`} onClick={() => select({ x, y })}></div>)
+                tiles.push(<div
+                    key={`${x},${y}`}
+                    className={`tile ${tile.type} ${selected?.x === x && selected?.y === y ? "selected" : ""}`}
+                    onClick={() => select({ x, y })}
+                    style={{ backgroundImage: `url(${terrainImages[tile.type]})` }}
+                >
+                    {tile.building && (
+                        (tile.building.type !== "commandCenter" || (x === 10 && y === 10))
+                    ) && (
+                            <img
+                                src={buildingImages[tile.building.type]}
+                                className={tile.building.type === "commandCenter" ? "commandCenterImage" : "buildingImage"}
+                            />
+                        )}
+                </div>)
             }
         }
     }
