@@ -48,7 +48,7 @@ function getSimplifiedMap(mappy: mars, x: number, y: number, size: number) {
     //give you a rough idea where the building is.
     for (let x = startX; x < endX; x++) {
         for (let y = startY; y < endY; y++) {
-            const tempTile = mappy[x][y]
+            const tempTile = mappy[y][x]
             if (tempTile.type === "crater")
                 crater++
             if (tempTile.type === "flat")
@@ -90,13 +90,13 @@ function canBuild(mappy: mars, x: number, y: number, building: buildingTypes) {
     //all adjacency conditions
     //diagonals don't work-> a normal door cant move you diagonally
     let connected = false
-    if(x+1<mappy.length&&(mappy[x+1][y].building?.type==="airlock"||mappy[x+1][y].building?.type==="commandCenter"))
+    if(x+1<mappy[0].length&&(mappy[y][x+1].building?.type==="airlock"||mappy[y][x+1].building?.type==="commandCenter"))
         connected=true
-    if(x-1>=0&&(mappy[x-1][y].building?.type==="airlock"||mappy[x-1][y].building?.type==="commandCenter"))
+    if(x-1>=0&&(mappy[y][x-1].building?.type==="airlock"||mappy[y][x-1].building?.type==="commandCenter"))
         connected=true
-    if(y+1<mappy[x].length&&(mappy[x][y+1].building?.type==="airlock"||mappy[x][y+1].building?.type==="commandCenter"))
+    if(y+1<mappy.length&&(mappy[y+1][x].building?.type==="airlock"||mappy[y+1][x].building?.type==="commandCenter"))
         connected=true
-    if(y-1>=0&&(mappy[x][y-1].building?.type==="airlock"||mappy[x][y-1].building?.type==="commandCenter"))
+    if(y-1>=0&&(mappy[y-1][x].building?.type==="airlock"||mappy[y-1][x].building?.type==="commandCenter"))
         connected=true
     return connected&&buildTerrain
 }
@@ -129,7 +129,7 @@ function MarsMap({ mappy,build,costs }: map) {
         for (let x = pos.x; x < Math.min(pos.x + visible, 201); x++) {
             for (let y = pos.y; y < Math.min(pos.y + visible, 201); y++) {
                 const tile = mappy[y][x]
-                tiles.push(<div key={`${x},${y}`} className={`tile ${tile.type} ${selected?.x === x && selected?.y === y ? "selected" : ""}`} onClick={() => select({ x:y, y:x })}></div>)
+                tiles.push(<div key={`${x},${y}`} className={`tile ${tile.type} ${selected?.x === x && selected?.y === y ? "selected" : ""}`} onClick={() => select({ x,y })}></div>)
             }
         }
     }
@@ -192,15 +192,15 @@ function MarsMap({ mappy,build,costs }: map) {
             )}
             {selected && (
                 <div className="tileInfo">
-                    <p>Coordinates: ({selected.x - 100},{selected.y - 100})</p>
-                    <p>Terrain: {mappy[selected.x][selected.y].type.substring(0, 1).toUpperCase() + mappy[selected.x][selected.y].type.substring(1, mappy[selected.x][selected.y].type.length)}</p>
-                    <p>Building: {mappy[selected.x][selected.y].building ? mappy[selected.x][selected.y].building?.type : "Empty Terrain"}</p>
-                    {mappy[selected.x][selected.y].building && (
+                    <p>Coordinates: ({selected.y - 100},{selected.x - 100})</p>
+                    <p>Terrain: {mappy[selected.y][selected.x].type.substring(0, 1).toUpperCase() + mappy[selected.y][selected.x].type.substring(1, mappy[selected.y][selected.x].type.length)}</p>
+                    <p>Building: {mappy[selected.y][selected.x].building ? mappy[selected.y][selected.x].building?.type : "Empty Terrain"}</p>
+                    {mappy[selected.y][selected.x].building && (
                         <>
-                            <p>Produces: {mappy[selected.x][selected.y].building!.prod?.produces.map((res, i) => (
+                            <p>Produces: {mappy[selected.y][selected.x].building!.prod?.produces.map((res, i) => (
                                 <p key={i}>({res.amt} {res.type})</p>
                             ))}</p>
-                            <p>Uses: {mappy[selected.x][selected.y].building!.prod?.uses.map((res, i) => (
+                            <p>Uses: {mappy[selected.y][selected.x].building!.prod?.uses.map((res, i) => (
                                 <p key={i}>({res.amt} {res.type}) </p>
                             ))}</p>
                         </>

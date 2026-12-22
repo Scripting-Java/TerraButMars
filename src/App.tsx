@@ -26,9 +26,9 @@ function App() {
       return
     setRes({food:res.food-cost.food,parts:res.parts-cost.parts,minerals:res.minerals-cost.minerals})
     const newMap = [...map]
-    newMap[x] = [...newMap[x]]
+    newMap[y] = [...newMap[y]]
     //the above copies both levels(directions) of the array
-    newMap[x][y] = { ...newMap[x][y], building: { type: building, prod: { uses: [], produces: [] } } }
+    newMap[y][x] = { ...newMap[y][x], building: { type: building, prod: { uses: [], produces: [] } } }
     setMap(newMap)
   }
 
