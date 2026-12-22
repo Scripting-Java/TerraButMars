@@ -26,7 +26,7 @@ function App() {
       return
     const size = building === "commandCenter" ? 4 : 1
     //dont go out of bounds
-    if (x + size > 20 || y + size > 20)
+    if (x + size > map[0].length || y + size > map.length)
       return
     //buildings cant overlap
     for (let row = y; row < y + size; row++) {

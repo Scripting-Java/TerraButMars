@@ -1,5 +1,5 @@
 import type { buildingTypes } from "../buildings/buildingTypes";
-import type { mars, marsTile } from "../map/mapTypes";
+import type { mars, marsTile, tile } from "../map/mapTypes";
 import "./map.css"
 import { useState } from "react";
 import rocky from "../assets/rocky.png"
@@ -77,44 +77,69 @@ function getSimplifiedMap(mappy: mars, x: number, y: number, size: number) {
     return { type, building }
 }
 
+
 function canBuild(mappy: mars, x: number, y: number, building: buildingTypes) {
-    //tile in question
-    let buildTerrain = false
-    const tile = mappy[y][x]
-    //command center is size 4
+    const height = mappy.length
+    const width = mappy[0].length
     const size = building === "commandCenter" ? 4 : 1
-    //check building footprint/size
-    if (x + size > mappy[0].length || y + size > mappy.length)
+
+    // Check map boundaries.
+    if (x < 0 || y < 0 || x + size > width || y + size > height)
         return false
-    //can't build on a building, would be nice though
+
+    // Only one Command Center is allowed.
+    if (building === "commandCenter") {
+        for (let row = 0; row < height; row++) {
+            for (let col = 0; col < width; col++) {
+                if (mappy[row][col].building?.type === "commandCenter")
+                    return false
+            }
+        }
+    }
+
+    // Check every tile in the building footprint.
     for (let row = y; row < y + size; row++) {
         for (let col = x; col < x + size; col++) {
             if (mappy[row][col].building !== null)
                 return false
+
+            // Repair stations can use any terrain.
+            if (building !== "repair" && mappy[row][col].type !== "flat")
+                return false
         }
     }
-    //repair stations go anywhere
-    if (building === "repair")
-        buildTerrain = true
-    if (tile.type === "flat")
-        buildTerrain = true
-    //not adding other terrain stuff for now
 
-    //all adjacency conditions
-    //diagonals don't work-> a normal door cant move you diagonally
+    // Check whether any edge of the footprint connects
+    // to an Airlock or Command Center.
+    function isConnected(tile: tile) {
+        return tile.building?.type === "airlock" ||
+            tile.building?.type === "commandCenter"
+    }
+
     let connected = false
-    if (x + 1 < mappy[0].length && (mappy[y][x + 1].building?.type === "airlock" || mappy[y][x + 1].building?.type === "commandCenter"))
-        connected = true
-    if (x - 1 >= 0 && (mappy[y][x - 1].building?.type === "airlock" || mappy[y][x - 1].building?.type === "commandCenter"))
-        connected = true
-    if (y + 1 < mappy.length && (mappy[y + 1][x].building?.type === "airlock" || mappy[y + 1][x].building?.type === "commandCenter"))
-        connected = true
-    if (y - 1 >= 0 && (mappy[y - 1][x].building?.type === "airlock" || mappy[y - 1][x].building?.type === "commandCenter"))
-        connected = true
-    return connected && buildTerrain
+
+    for (let row = y; row < y + size; row++) {
+        if (x > 0 && isConnected(mappy[row][x - 1]))
+            connected = true
+
+        if (x + size < width && isConnected(mappy[row][x + size]))
+            connected = true
+    }
+
+    for (let col = x; col < x + size; col++) {
+        if (y > 0 && isConnected(mappy[y - 1][col]))
+            connected = true
+
+        if (y + size < height && isConnected(mappy[y + size][col]))
+            connected = true
+    }
+
+    return connected
 }
 
 function MarsMap({ mappy, build, costs }: map) {
+    //error message
+    const [message, setMessage] = useState("")
     //telescope v satellite ->panning v precise
     const [view, setView] = useState<"detailed" | "summary">("detailed")
     //select a tile
@@ -170,11 +195,7 @@ function MarsMap({ mappy, build, costs }: map) {
                         {tile.building && (
                             <img
                                 src={buildingImages[tile.building.type]}
-                                className={tile.building.type === "commandCenter" ? "summaryCommandCenterImage" : "buildingImage"}
-                                style={tile.building.type === "commandCenter" ? {
-                                    width: `${size * 20}%`,
-                                    height: `${size * 20}%`
-                                } : {}}
+                                className="summaryBuildingImage"
                             />
                         )}
                     </div>
@@ -214,12 +235,28 @@ function MarsMap({ mappy, build, costs }: map) {
                 </details>
                 <p>You Want To Build: {getBuildingName(building) ?? "Nothing Selected"}</p>
                 <button onClick={() => {
-                    if (!selected || !building)
+                    if (!selected) {
+                        setMessage("Select a tile first.")
                         return
-                    if (!canBuild(mappy, selected.x, selected.y, building))
+                    }
+
+                    if (!building) {
+                        setMessage("Choose a building first.")
                         return
+                    }
+
+                    if (!canBuild(mappy, selected.x, selected.y, building)) {
+                        setMessage("Invalid placement. Check terrain, space, and connections.")
+                        return
+                    }
+
                     build(selected.x, selected.y, building)
-                }}>Build</button>
+                    setMessage(`${getBuildingName(building)} placed!`)
+                }}>
+                    Build
+                </button>
+
+                <p>{message}</p>
             </div>
             {building && (
                 <div>
