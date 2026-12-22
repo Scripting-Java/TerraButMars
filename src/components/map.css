@@ -1,6 +1,7 @@
 .map {
     display: grid;
-    width: fit-content;
+    width: 100%;
+    height: 100%;
     gap: 2px;
     justify-content: center;
     margin: 0 auto;
@@ -21,15 +22,14 @@
 .scroller {
     width: 1000px;
     height: 1000px;
-    overflow: auto;
     position: relative;
     justify-content: center;
     margin: 0 auto;
 }
 
 .scroller .map {
-    grid-template-columns: repeat(20, 24px);
-    grid-template-rows: repeat(20, 24px);
+    grid-template-columns: repeat(20, 1fr);
+    grid-template-rows: repeat(20, 1fr);
 }
 
 .summary {
@@ -38,21 +38,13 @@
 }
 
 .summary .map {
-    width: 100%;
-    height: 100%;
-    display: grid;
+    grid-template-columns: repeat(20,1fr);
+    grid-template-rows: repeat(20,1fr);
 }
 
 .summary .tile {
     width: auto;
     height: auto;
-}
-
-.mapSpace{
-    width: 5224px;
-    height: 5224px;
-    position: relative;
-    justify-content: center;
 }
 
 .tile.selected{

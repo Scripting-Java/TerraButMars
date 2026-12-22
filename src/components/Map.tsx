@@ -5,30 +5,18 @@ import { useState } from "react";
 
 interface map {
     mappy: mars,
-    build: (x:number,y:number,building:buildingTypes)=>void,
-    costs: Record<buildingTypes,{food:number,parts:number,minerals:number}>
+    build: (x: number, y: number, building: buildingTypes) => void,
+    costs: Record<buildingTypes, { food: number, parts: number, minerals: number }>
 }
 
-const zooms = [10, 20, 50, 100]
+const zooms = [1, 2, 4, 5, 10, 20]
 //num tiles to render at once
-
-//num tiles visible at once
-const visible = 20
-//each tile is 24px
-const tileSize = 24
-//css gap rule
-const gap = 2
-//the total amt to next tile
-const step = tileSize + gap
-
-
-
 
 //x,y is the current cell, size is the range(width/height of the map to simplify), mappy is map
 //simplifies the map with the most common cell
 function getSimplifiedMap(mappy: mars, x: number, y: number, size: number) {
-    const width = mappy.length
-    const height = mappy[0].length
+    const height = mappy.length
+    const width = mappy[0].length
     //works bc i always use squares
     //so mappy[n].length = mappy[0].length
 
@@ -82,26 +70,26 @@ function canBuild(mappy: mars, x: number, y: number, building: buildingTypes) {
         return false
     //repair stations go anywhere
     if (building === "repair")
-        buildTerrain= true
-    if(tile.type==="flat")
-        buildTerrain=true
+        buildTerrain = true
+    if (tile.type === "flat")
+        buildTerrain = true
     //not adding other terrain stuff for now
 
     //all adjacency conditions
     //diagonals don't work-> a normal door cant move you diagonally
     let connected = false
-    if(x+1<mappy[0].length&&(mappy[y][x+1].building?.type==="airlock"||mappy[y][x+1].building?.type==="commandCenter"))
-        connected=true
-    if(x-1>=0&&(mappy[y][x-1].building?.type==="airlock"||mappy[y][x-1].building?.type==="commandCenter"))
-        connected=true
-    if(y+1<mappy.length&&(mappy[y+1][x].building?.type==="airlock"||mappy[y+1][x].building?.type==="commandCenter"))
-        connected=true
-    if(y-1>=0&&(mappy[y-1][x].building?.type==="airlock"||mappy[y-1][x].building?.type==="commandCenter"))
-        connected=true
-    return connected&&buildTerrain
+    if (x + 1 < mappy[0].length && (mappy[y][x + 1].building?.type === "airlock" || mappy[y][x + 1].building?.type === "commandCenter"))
+        connected = true
+    if (x - 1 >= 0 && (mappy[y][x - 1].building?.type === "airlock" || mappy[y][x - 1].building?.type === "commandCenter"))
+        connected = true
+    if (y + 1 < mappy.length && (mappy[y + 1][x].building?.type === "airlock" || mappy[y + 1][x].building?.type === "commandCenter"))
+        connected = true
+    if (y - 1 >= 0 && (mappy[y - 1][x].building?.type === "airlock" || mappy[y - 1][x].building?.type === "commandCenter"))
+        connected = true
+    return connected && buildTerrain
 }
 
-function MarsMap({ mappy,build,costs }: map) {
+function MarsMap({ mappy, build, costs }: map) {
     //telescope v satellite ->panning v precise
     const [view, setView] = useState<"detailed" | "summary">("detailed")
     //select a tile
@@ -109,27 +97,18 @@ function MarsMap({ mappy,build,costs }: map) {
     //zoom level index
     const [zoom, setZoom] = useState(0)
     const size = zooms[zoom]
-    const [pos, setPos] = useState({ x: 0, y: 0 })
     const [building, setBuilding] = useState<buildingTypes | null>(null)
-
-
-    //ai func cuuz i dk how to do this type of thing
-    function handleScroll(e: React.UIEvent<HTMLDivElement>) {
-        const element = e.currentTarget
-        setPos({
-            x: Math.min(Math.floor(element.scrollLeft / step), 201 - visible),
-            y: Math.min(Math.floor(element.scrollTop / step), 201 - visible)
-        })
-    }
 
     //make the tiles to display
     let tiles = []
+    const selectedX = selected ? Math.floor(selected.x * size / 20) : -1
+    const selectedY = selected ? Math.floor(selected.y * size / 20) : -1
     //telescope
     if (view === "detailed") {
-        for (let x = pos.x; x < Math.min(pos.x + visible, 201); x++) {
-            for (let y = pos.y; y < Math.min(pos.y + visible, 201); y++) {
+        for (let x = 0; x < 20; x++) {
+            for (let y = 0; y < 20; y++) {
                 const tile = mappy[y][x]
-                tiles.push(<div key={`${x},${y}`} className={`tile ${tile.type} ${selected?.x === x && selected?.y === y ? "selected" : ""}`} onClick={() => select({ x,y })}></div>)
+                tiles.push(<div key={`${x},${y}`} className={`tile ${tile.type} ${selected?.x === x && selected?.y === y ? "selected" : ""}`} onClick={() => select({ x, y })}></div>)
             }
         }
     }
@@ -139,10 +118,10 @@ function MarsMap({ mappy,build,costs }: map) {
             for (let y = 0; y < size; y++) {
                 //this is where simplification happens
                 const tile = getSimplifiedMap(mappy, x, y, size)
-                tiles.push(<div key={`${x},${y}`} className={`tile ${tile.type} ${selected?.x === x && selected?.y === y ? "selected" : ""}`}></div>)
+                tiles.push(<div key={`${x},${y}`} className={`tile ${tile.type} ${selectedX === x && selectedY === y ? "selected" : ""}`} onClick={() => select({ x: Math.min(19, Math.floor(x * 20 / size)), y: Math.min(19, Math.floor(y * 20 / size)) })}></div>)
             }
         }
-    } 
+    }
 
     function getBuildingName(type: buildingTypes | null) {
         if (type === "airlock")
@@ -174,12 +153,12 @@ function MarsMap({ mappy,build,costs }: map) {
                     <button onClick={() => setBuilding("commandCenter")}>Command Center</button>
                 </details>
                 <p>You Want To Build: {getBuildingName(building) ?? "Nothing Selected"}</p>
-                <button onClick={()=>{
-                    if(!selected||!building)
+                <button onClick={() => {
+                    if (!selected || !building)
                         return
-                    if(!canBuild(mappy,selected.x,selected.y,building)) 
+                    if (!canBuild(mappy, selected.x, selected.y, building))
                         return
-                    build(selected.x,selected.y,building)
+                    build(selected.x, selected.y, building)
                 }}>Build</button>
             </div>
             {building && (
@@ -192,7 +171,7 @@ function MarsMap({ mappy,build,costs }: map) {
             )}
             {selected && (
                 <div className="tileInfo">
-                    <p>Coordinates: ({selected.y - 100},{selected.x - 100})</p>
+                    <p>Coordinates: ({selected.x - 10},{selected.y - 10})</p>
                     <p>Terrain: {mappy[selected.y][selected.x].type.substring(0, 1).toUpperCase() + mappy[selected.y][selected.x].type.substring(1, mappy[selected.y][selected.x].type.length)}</p>
                     <p>Building: {mappy[selected.y][selected.x].building ? mappy[selected.y][selected.x].building?.type : "Empty Terrain"}</p>
                     {mappy[selected.y][selected.x].building && (
@@ -219,10 +198,8 @@ function MarsMap({ mappy,build,costs }: map) {
                 </div>
             )}
             {view === "detailed" ? (
-                <div className="scroller" onScroll={handleScroll}>
-                    <div className="mapSpace">
-                        <div className="map" style={{ position: "absolute", left: pos.x * step, top: pos.y * step, gridTemplateColumns: `repeat(${visible},1fr)`, gridTemplateRows: `repeat(${visible},1fr)`, width: "1000px", height: "1000px" }}>{tiles}</div>
-                    </div>
+                <div className="scroller">
+                    <div className="map" style={{ gridTemplateColumns: "repeat(20, 1fr)", gridTemplateRows: "repeat(20, 1fr)" }}>{tiles}</div>
                 </div>
             ) : (
                 <div className="summary">

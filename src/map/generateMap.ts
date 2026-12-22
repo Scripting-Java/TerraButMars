@@ -2,9 +2,9 @@ import type { mars, tile } from "./mapTypes";
 
 export function generateMap(){
     let map:mars = []
-    for(let x =-100;x<=100;x++){
+    for(let y =0;y<20;y++){
         let row:tile[] = []
-        for(let y = -100;y<=100;y++){
+        for(let x=0;x<20;x++){
             let rand = Math.random()
             let type: tile["type"]
 
@@ -18,6 +18,6 @@ export function generateMap(){
         }
         map.push(row)
     }
-    map[100][100].building={type:"commandCenter",prod:{uses:[],produces:[]}}
+    map[10][10].building={type:"commandCenter",prod:{uses:[],produces:[]}}
     return map
 }
