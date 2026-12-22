@@ -9,7 +9,7 @@ interface map {
     costs: Record<buildingTypes,{food:number,parts:number,minerals:number}>
 }
 
-const zooms = [10, 20, 50, 100, 201]
+const zooms = [10, 20, 50, 100]
 //num tiles to render at once
 
 //num tiles visible at once
@@ -76,7 +76,7 @@ function getSimplifiedMap(mappy: mars, x: number, y: number, size: number) {
 function canBuild(mappy: mars, x: number, y: number, building: buildingTypes) {
     //tile in question
     let buildTerrain = false
-    const tile = mappy[x][y]
+    const tile = mappy[y][x]
     //can't build on a building, would be nice though
     if (tile.building !== null)
         return false
@@ -128,8 +128,8 @@ function MarsMap({ mappy,build,costs }: map) {
     if (view === "detailed") {
         for (let x = pos.x; x < Math.min(pos.x + visible, 201); x++) {
             for (let y = pos.y; y < Math.min(pos.y + visible, 201); y++) {
-                const tile = mappy[x][y]
-                tiles.push(<div key={`${x},${y}`} className={`tile ${tile.type} ${selected?.x === x && selected?.y === y ? "selected" : ""}`} onClick={() => select({ x, y })}></div>)
+                const tile = mappy[y][x]
+                tiles.push(<div key={`${x},${y}`} className={`tile ${tile.type} ${selected?.x === x && selected?.y === y ? "selected" : ""}`} onClick={() => select({ x:y, y:x })}></div>)
             }
         }
     }
@@ -142,7 +142,7 @@ function MarsMap({ mappy,build,costs }: map) {
                 tiles.push(<div key={`${x},${y}`} className={`tile ${tile.type} ${selected?.x === x && selected?.y === y ? "selected" : ""}`}></div>)
             }
         }
-    }
+    } 
 
     function getBuildingName(type: buildingTypes | null) {
         if (type === "airlock")
